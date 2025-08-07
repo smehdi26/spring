@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add New Client</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-4">
+    <h2>Add New Client</h2>
+
+    <!-- Show success message if redirected from successful save -->
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <form th:action="@{/clients/save}" th:object="${client}" method="post">
+        <!-- Client fields -->
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" th:field="*{name}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" th:field="*{email}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" th:field="*{description}" rows="3"></textarea>
+        </div>
+
+        <!-- Phone numbers -->
+        <div id="phoneNumbersContainer">
+            <label class="form-label">Phone Numbers</label>
+            <div class="input-group mb-2">
+                <input type="text" class="form-control" name="phoneNumbers[0].number" placeholder="Phone number">
+                <button type="button" class="btn btn-outline-danger" onclick="removePhoneNumber(this)">Remove</button>
+            </div>
+            <button type="button" class="btn btn-outline-primary" onclick="addPhoneNumber()">Add Another Number</button>
+        </div>
+
+        <!-- Form buttons -->
+        <button type="submit" class="btn btn-primary mt-3">Save Client</button>
+        <a th:href="@{/welcome}" class="btn btn-secondary mt-3 ms-2">Cancel</a>
+    </form>
+</div>
+
+<script>
+    let phoneNumberIndex = 1;
+
+    function addPhoneNumber() {
+        const container = document.getElementById('phoneNumbersContainer');
+        const div = document.createElement('div');
+        div.className = 'input-group mb-2';
+        div.innerHTML = `
+            <input type="text" class="form-control" name="phoneNumbers[${phoneNumberIndex}].number" placeholder="Phone number">
+            <button type="button" class="btn btn-outline-danger" onclick="removePhoneNumber(this)">Remove</button>
+        `;
+        container.insertBefore(div, container.lastElementChild);
+        phoneNumberIndex++;
+    }
+
+    function removePhoneNumber(button) {
+        button.parentElement.remove();
+    }
+</script>
+</body>
+</html>
