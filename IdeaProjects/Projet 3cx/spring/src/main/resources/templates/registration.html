@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Registration</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .card {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .password-requirements, .email-requirements {
+      font-size: 0.85rem;
+    }
+    .requirement {
+      margin-bottom: 0.25rem;
+    }
+    .requirement i {
+      margin-right: 0.5rem;
+    }
+    .invalid-feedback {
+      display: block;
+    }
+    .form-control:invalid {
+      border-color: #dc3545;
+    }
+    .form-control:valid {
+      border-color: #28a745;
+    }
+    .email-example {
+      color: #6c757d;
+      font-size: 0.85rem;
+    }
+    .input-group button {
+      border-color: #ced4da;
+    }
+    .input-group button:hover {
+      background-color: #f8f9fa;
+    }
+  </style>
+</head>
+<body>
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3 class="text-center mb-0">Create Your Account</h3>
+        </div>
+        <div class="card-body">
+          <form th:action="@{/registration}" th:object="${user}" method="post" novalidate>
+            <!-- Username Field -->
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control" id="username" th:field="*{username}"
+                     required placeholder="Choose a username"
+                     pattern="^[a-zA-Z0-9._-]{3,}$"
+                     oninput="validateForm()">
+              <div th:if="${#fields.hasErrors('username')}" class="invalid-feedback">
+                <span th:each="err : ${#fields.errors('username')}" th:text="${err}"></span>
+              </div>
+            </div>
+
+            <!-- Email Field -->
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="email" th:field="*{email}"
+                     required placeholder="username@domain.com"
+                     pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                     oninput="validateForm()">
+              <small class="email-example">Examples: user@gmail.com, name@yahoo.fr, contact@company.org</small>
+              <div class="email-requirements mt-2" id="email-req">
+                <i class="bi bi-x-circle-fill text-danger"></i>
+                <span>Must be a valid email format (username@domain.com)</span>
+              </div>
+              <div th:if="${#fields.hasErrors('email')}" class="invalid-feedback">
+                <span th:each="err : ${#fields.errors('email')}" th:text="${err}"></span>
+              </div>
+            </div>
+
+            <!-- Password Field -->
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="password" th:field="*{password}"
+                       required placeholder="Create a password"
+                       pattern="^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\S+$).{8,}$"
+                       oninput="validateForm()">
+                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+
+              <div class="password-requirements mt-2">
+                <p class="mb-2"><strong>Password Requirements:</strong></p>
+                <div class="requirement" id="length-req">
+                  <i class="bi bi-x-circle-fill text-danger"></i>
+                  <span>At least 8 characters</span>
+                </div>
+                <div class="requirement" id="uppercase-req">
+                  <i class="bi bi-x-circle-fill text-danger"></i>
+                  <span>1 uppercase letter (A-Z)</span>
+                </div>
+                <div class="requirement" id="lowercase-req">
+                  <i class="bi bi-x-circle-fill text-danger"></i>
+                  <span>1 lowercase letter (a-z)</span>
+                </div>
+                <div class="requirement" id="number-req">
+                  <i class="bi bi-x-circle-fill text-danger"></i>
+                  <span>1 number (0-9)</span>
+                </div>
+                <div class="requirement" id="special-req">
+                  <i class="bi bi-x-circle-fill text-danger"></i>
+                  <span>1 special character (@#$%^&+=!)</span>
+                </div>
+              </div>
+              <div th:if="${#fields.hasErrors('password')}" class="invalid-feedback">
+                <span th:each="err : ${#fields.errors('password')}" th:text="${err}"></span>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+              <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" disabled>
+                <i class="bi bi-person-plus"></i> Register
+              </button>
+            </div>
+          </form>
+          <div class="text-center mt-3">
+            <p class="mb-0">Already have an account? <a th:href="@{/login}" class="fw-bold">Sign in here</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize validation
+    validateForm();
+
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const passwordInput = document.getElementById('password');
+      const icon = this.querySelector('i');
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+      }
+    });
+  });
+
+  function validateForm() {
+    validateUsername();
+    validateEmail();
+    validatePassword();
+    updateSubmitButton();
+  }
+
+  function validateUsername() {
+    const username = document.getElementById('username').value;
+    const isValid = /^[a-zA-Z0-9._\- ]{3,}$/.test(username);
+    document.getElementById('username').classList.toggle('is-valid', isValid);
+    document.getElementById('username').classList.toggle('is-invalid', !isValid);
+  }
+
+  function validateEmail() {
+    const email = document.getElementById('email').value;
+    const isValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
+    document.getElementById('email').classList.toggle('is-valid', isValid);
+    document.getElementById('email').classList.toggle('is-invalid', !isValid);
+
+    const emailReq = document.getElementById('email-req').querySelector('i');
+    if (isValid) {
+      emailReq.classList.remove('bi-x-circle-fill', 'text-danger');
+      emailReq.classList.add('bi-check-circle-fill', 'text-success');
+    } else {
+      emailReq.classList.remove('bi-check-circle-fill', 'text-success');
+      emailReq.classList.add('bi-x-circle-fill', 'text-danger');
+    }
+  }
+
+  function validatePassword() {
+    const password = document.getElementById('password').value;
+
+    const hasLength = password.length >= 8;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[@#$%^&+=!]/.test(password);
+
+    updateRequirement('length-req', hasLength);
+    updateRequirement('uppercase-req', hasUppercase);
+    updateRequirement('lowercase-req', hasLowercase);
+    updateRequirement('number-req', hasNumber);
+    updateRequirement('special-req', hasSpecial);
+  }
+
+  function updateRequirement(elementId, isValid) {
+    const element = document.getElementById(elementId);
+    const icon = element.querySelector('i');
+
+    if (isValid) {
+      icon.classList.remove('bi-x-circle-fill', 'text-danger');
+      icon.classList.add('bi-check-circle-fill', 'text-success');
+    } else {
+      icon.classList.remove('bi-check-circle-fill', 'text-success');
+      icon.classList.add('bi-x-circle-fill', 'text-danger');
+    }
+  }
+
+  function updateSubmitButton() {
+    const usernameValid = /^[a-zA-Z0-9._\- ]{3,}$/.test(document.getElementById('username').value);
+    const emailValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(document.getElementById('email').value);
+    const passwordValid = /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\S+$).{8,}$/.test(document.getElementById('password').value);
+
+    document.getElementById('submit-btn').disabled = !(usernameValid && emailValid && passwordValid);
+  }
+</script>
+</body>
+</html>

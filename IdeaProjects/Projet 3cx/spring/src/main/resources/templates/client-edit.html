@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Client</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .card { box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .invalid-feedback { display: block; }
+        .form-control:invalid { border-color: #dc3545; }
+        .form-control:valid { border-color: #28a745; }
+        .input-group button { border-color: #ced4da; }
+        .input-group button:hover { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center mb-0">Edit Client</h3>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{'/clients/' + ${client.id} + '/update'}" th:object="${client}" method="post" novalidate>
+
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}" placeholder="Client Name" required oninput="validateForm()">
+                            <div class="invalid-feedback">Name cannot be empty.</div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="example@domain.com" required oninput="validateForm()">
+                            <div class="invalid-feedback">Enter a valid email.</div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" th:field="*{description}" rows="3" placeholder="Description (3-200 chars)" required oninput="validateForm()"></textarea>
+                            <div class="invalid-feedback">Description must be between 3 and 200 characters.</div>
+                        </div>
+
+                        <!-- Phone Numbers -->
+                        <div id="phoneNumbersContainer" class="mb-3">
+                            <label class="form-label">Phone Numbers</label>
+                            <div th:each="phone, iterStat : ${client.phoneNumbers}" class="input-group mb-2">
+                                <input type="hidden" th:field="*{phoneNumbers[__${iterStat.index}__].id}" />
+                                <input type="text" class="form-control" th:field="*{phoneNumbers[__${iterStat.index}__].number}" placeholder="8-digit number" oninput="validateForm()">
+                                <button type="button" class="btn btn-outline-danger" onclick="removePhoneNumber(this)"><i class="bi bi-trash"></i></button>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary" onclick="addPhoneNumber()"><i class="bi bi-plus-lg"></i> Add Number</button>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" disabled>Submit</button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    let phoneNumberIndex = /*[[${client.phoneNumbers.size()}]]*/ 0;
+
+    function addPhoneNumber() {
+        const container = document.getElementById('phoneNumbersContainer');
+        const div = document.createElement('div');
+        div.className = 'input-group mb-2';
+        div.innerHTML = `
+            <input type="text" class="form-control" name="phoneNumbers[${phoneNumberIndex}].number" placeholder="8-digit number" oninput="validateForm()">
+            <button type="button" class="btn btn-outline-danger" onclick="removePhoneNumber(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        `;
+        container.insertBefore(div, container.lastElementChild); // insert above "Add Number" button
+        phoneNumberIndex++;
+        validateForm();
+    }
+
+    function removePhoneNumber(button) {
+        button.parentElement.remove();
+        validateForm();
+    }
+
+    function validateForm() {
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const description = document.getElementById('description').value.trim();
+        const phoneInputs = document.querySelectorAll('input[name^="phoneNumbers"][type="text"]');
+
+        const nameValid = name.length > 0;
+        const emailValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
+        const descriptionValid = description.length >= 3 && description.length <= 200;
+
+        let phonesValid = phoneInputs.length > 0;
+        phoneInputs.forEach(input => {
+            const valid = /^\d{8}$/.test(input.value.trim());
+            if (!valid) phonesValid = false;
+            input.classList.toggle('is-valid', valid);
+            input.classList.toggle('is-invalid', !valid);
+        });
+
+        document.getElementById('submit-btn').disabled = !(nameValid && emailValid && descriptionValid && phonesValid);
+
+        document.getElementById('name').classList.toggle('is-valid', nameValid);
+        document.getElementById('name').classList.toggle('is-invalid', !nameValid);
+        document.getElementById('email').classList.toggle('is-valid', emailValid);
+        document.getElementById('email').classList.toggle('is-invalid', !emailValid);
+        document.getElementById('description').classList.toggle('is-valid', descriptionValid);
+        document.getElementById('description').classList.toggle('is-invalid', !descriptionValid);
+    }
+
+    document.addEventListener('DOMContentLoaded', validateForm);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
